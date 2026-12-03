@@ -1,8 +1,9 @@
 ---
 import { Image } from 'astro:assets';
 
+import LangSwitch from '~/components/LangSwitch.astro';
 import MobileNavigation from '~/components/MobileNavigation.astro';
-import { NAV_LINKS, SITE } from '~/config/site';
+import { ui, type Alternate, type Lang } from '~/config/i18n';
 import { isActivePath, withBase } from '~/utils/url';
 
 /**
@@ -11,12 +12,20 @@ import { isActivePath, withBase } from '~/utils/url';
  */
 import logo from '~/assets/logo.png';
 
+interface Props {
+  lang: Lang;
+  /** Та же страница на другом языке. Без неё переключателя нет */
+  alternate?: Alternate | undefined;
+}
+
+const { lang, alternate } = Astro.props;
+const t = ui(lang);
 const currentPath = Astro.url.pathname;
 ---
 
 <header class="site-header">
   <div class="container site-header__inner">
-    <a class="brand" href={withBase('/')}>
+    <a class="brand" href={withBase(t.homeHref)}>
       <Image
         src={logo}
         alt=""
@@ -27,15 +36,15 @@ const currentPath = Astro.url.pathname;
         class="brand__logo"
       />
       <span class="brand__text">
-        <span class="brand__name">{SITE.author}</span>
-        <span class="brand__role">{SITE.role}</span>
+        <span class="brand__name">{t.site.author}</span>
+        <span class="brand__role">{t.site.role}</span>
       </span>
     </a>
 
-    <nav class="site-nav" aria-label="Основна навігація">
+    <nav class="site-nav" aria-label={t.mainNav}>
       <ul class="site-nav__list">
         {
-          NAV_LINKS.map((link) => (
+          t.nav.map((link) => (
             <li>
               <a
                 class="site-nav__link"
@@ -50,19 +59,23 @@ const currentPath = Astro.url.pathname;
       </ul>
     </nav>
 
-    <button
-      class="nav-toggle"
-      id="nav-toggle"
-      type="button"
-      aria-expanded="false"
-      aria-controls="mobile-nav"
-    >
-      <span class="nav-toggle__bars" aria-hidden="true"></span>
-      <span class="nav-toggle__label">Меню</span>
-    </button>
+    <div class:list={['site-header__actions', { 'site-header__actions--with-lang': alternate }]}>
+      {alternate && <LangSwitch alternate={alternate} />}
+
+      <button
+        class="nav-toggle"
+        id="nav-toggle"
+        type="button"
+        aria-expanded="false"
+        aria-controls="mobile-nav"
+      >
+        <span class="nav-toggle__bars" aria-hidden="true"></span>
+        <span class="nav-toggle__label">{t.menu}</span>
+      </button>
+    </div>
   </div>
 
-  <MobileNavigation />
+  <MobileNavigation lang={lang} />
 </header>
 
 <style>
@@ -80,6 +93,13 @@ const currentPath = Astro.url.pathname;
     justify-content: space-between;
     gap: var(--space-md);
     min-height: var(--header-height);
+  }
+
+  .site-header__actions {
+    display: flex;
+    flex-shrink: 0;
+    align-items: center;
+    gap: var(--space-xs);
   }
 
   .brand {
@@ -198,6 +218,24 @@ const currentPath = Astro.url.pathname;
 
   .nav-toggle__bars::after {
     inset-block-start: 0.3125rem;
+  }
+
+  /* Рядом с переключателем языка подписи «Меню» на узком экране не хватает места:
+     остаётся значок, подпись слышна скринридеру. */
+  @media (max-width: 26em) {
+    .site-header__actions--with-lang .nav-toggle {
+      min-width: 2.75rem;
+      justify-content: center;
+    }
+
+    .site-header__actions--with-lang .nav-toggle__label {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      overflow: hidden;
+      clip-path: inset(50%);
+      white-space: nowrap;
+    }
   }
 
   @media (min-width: 48em) {

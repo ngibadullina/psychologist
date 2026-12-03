@@ -11,12 +11,14 @@ interface Crumb {
 
 interface Props {
   items: Crumb[];
+  /** Подпись для скринридера: «Навігаційний ланцюжок» / «Breadcrumbs» */
+  label: string;
 }
 
-const { items } = Astro.props;
+const { items, label } = Astro.props;
 ---
 
-<nav class="breadcrumbs" aria-label="Навігаційний ланцюжок">
+<nav class="breadcrumbs" aria-label={label}>
   <ol class="breadcrumbs__list">
     {
       items.map((item) => (

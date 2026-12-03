@@ -1,7 +1,8 @@
 /**
  * Централизованная конфигурация сайта.
  *
- * Язык сайта — украинский. Комментарии оставлены на русском (язык нашей работы).
+ * Язык сайта — украинский; на английском есть только блог (/en/blog/).
+ * Комментарии оставлены на русском (язык нашей работы).
  *
  * Секретов и токенов здесь быть не должно: файл попадает в клиентскую сборку.
  */
@@ -37,6 +38,18 @@ export const SITE = {
     'Індивідуальні консультації психолога онлайн та очно. Гештальт-підхід, робота з тривогою, стосунками та внутрішніми конфліктами.',
   lang: 'uk',
   locale: 'uk_UA',
+} as const;
+
+/** То же для английского блога (/en/blog/). Поля — как у SITE. */
+export const SITE_EN = {
+  author: 'Natalia Gibadullina',
+  name: 'Natalia Gibadullina — Counselling Psychologist',
+  role: 'Counselling psychologist, Gestalt therapist',
+  title: 'Natalia Gibadullina — Counselling Psychologist, Gestalt Therapist',
+  description:
+    'Articles on psychology, metaphorical cards and self-understanding by counselling psychologist Natalia Gibadullina.',
+  lang: 'en',
+  locale: 'en_US',
 } as const;
 
 /** Контакты. Меняются только здесь — компоненты берут значения отсюда. */
@@ -81,6 +94,11 @@ const ALL_NAV_LINKS = [
  * Основная навигация: шапка, мобильное меню и подвал берут её отсюда,
  * поэтому скрытый раздел достаточно отфильтровать в одном месте.
  */
-export const NAV_LINKS = ALL_NAV_LINKS.filter(
+export const NAV_LINKS: readonly { href: string; label: string }[] = ALL_NAV_LINKS.filter(
   (link) => BLOG_ENABLED || link.href !== '/blog/',
 );
+
+/** Меню английских страниц: кроме блога, английских разделов нет. */
+export const NAV_LINKS_EN: readonly { href: string; label: string }[] = [
+  { href: '/en/blog/', label: 'Blog' },
+];

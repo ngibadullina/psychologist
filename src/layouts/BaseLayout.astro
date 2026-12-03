@@ -6,7 +6,8 @@ import '~/styles/global.css';
 import Footer from '~/components/Footer.astro';
 import Header from '~/components/Header.astro';
 import Seo from '~/components/Seo.astro';
-import { SITE } from '~/config/site';
+import { ADSENSE, ADS_ENABLED } from '~/config/ads';
+import { ui, type Alternate, type Lang } from '~/config/i18n';
 import { withBase } from '~/utils/url';
 
 interface Props {
@@ -19,18 +20,39 @@ interface Props {
   imageAlt?: string | undefined;
   /** Метаданные статьи блога */
   article?: ComponentProps<typeof Seo>['article'];
+  /** Язык страницы. Украинский — все страницы, кроме английского блога */
+  lang?: Lang;
+  /** Та же страница на другом языке: переключатель в шапке и hreflang */
+  alternate?: Alternate | undefined;
+  /**
+   * Подключить рекламу AdSense. Действует только на английских страницах
+   * и только когда реклама включена в src/config/ads.ts.
+   */
+  ads?: boolean;
 }
 
-const { title, description = SITE.description, image, imageAlt, article } = Astro.props;
+const {
+  title,
+  lang = 'uk',
+  alternate,
+  image,
+  imageAlt,
+  article,
+  ads = false,
+} = Astro.props;
+const t = ui(lang);
+const description = Astro.props.description ?? t.site.description;
 
-const pageTitle = title ? `${title} — ${SITE.name}` : SITE.title;
+const pageTitle = title ? `${title} — ${t.site.name}` : t.site.title;
+
+const withAds = ads && lang === 'en' && ADS_ENABLED;
 
 /** Страница без собственного заголовка — это главная */
 const isHome = !title;
 ---
 
 <!doctype html>
-<html lang={SITE.lang}>
+<html lang={lang}>
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
@@ -41,6 +63,8 @@ const isHome = !title;
       image={image}
       imageAlt={imageAlt}
       article={article}
+      lang={lang}
+      alternate={alternate}
     />
     <link rel="icon" type="image/svg+xml" href={withBase('/favicon.svg')} />
     <link rel="icon" type="image/png" sizes="32x32" href={withBase('/favicon-32.png')} />
@@ -52,16 +76,26 @@ const isHome = !title;
     />
     <link rel="apple-touch-icon" href={withBase('/apple-touch-icon.png')} />
     <meta name="generator" content={Astro.generator} />
+    {
+      withAds && (
+        <script
+          is:inline
+          async
+          src={`https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=${ADSENSE.client}`}
+          crossorigin="anonymous"
+        />
+      )
+    }
   </head>
   <body>
-    <a class="skip-link" href="#main">Перейти до основного вмісту</a>
+    <a class="skip-link" href="#main">{t.skipLink}</a>
 
-    <Header />
+    <Header lang={lang} alternate={alternate} />
 
     <main id="main" class="page-main">
       <slot />
     </main>
 
-    <Footer />
+    <Footer lang={lang} />
   </body>
 </html>

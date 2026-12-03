@@ -1,6 +1,13 @@
 ---
-import { CONTACTS, INSTAGRAM_ENABLED, NAV_LINKS, SITE } from '~/config/site';
+import { ui, type Lang } from '~/config/i18n';
+import { CONTACTS, INSTAGRAM_ENABLED } from '~/config/site';
 import { withBase } from '~/utils/url';
+
+interface Props {
+  lang: Lang;
+}
+
+const t = ui(Astro.props.lang);
 
 const year = new Date().getFullYear();
 ---
@@ -8,14 +15,14 @@ const year = new Date().getFullYear();
 <footer class="site-footer">
   <div class="container site-footer__inner">
     <div class="site-footer__about">
-      <p class="site-footer__name">{SITE.author}</p>
-      <p class="site-footer__role">{SITE.role}</p>
+      <p class="site-footer__name">{t.site.author}</p>
+      <p class="site-footer__role">{t.site.role}</p>
     </div>
 
-    <nav class="site-footer__nav" aria-label="Навігація в підвалі">
+    <nav class="site-footer__nav" aria-label={t.footerNav}>
       <ul class="site-footer__list">
         {
-          NAV_LINKS.map((link) => (
+          t.nav.map((link) => (
             <li>
               <a class="site-footer__link" href={withBase(link.href)}>
                 {link.label}
@@ -27,7 +34,7 @@ const year = new Date().getFullYear();
     </nav>
 
     <div class="site-footer__contacts">
-      <h2 class="site-footer__heading">Зв'язатися</h2>
+      <h2 class="site-footer__heading">{t.contactHeading}</h2>
       <ul class="site-footer__list">
         <li>
           <a class="site-footer__link" href={`mailto:${CONTACTS.email}`}>
@@ -64,15 +71,12 @@ const year = new Date().getFullYear();
 
   <div class="container site-footer__bottom">
     <p class="site-footer__legal">
-      © {year} {SITE.author} ·
-      <a class="site-footer__link" href={withBase('/privacy/')}>
-        Конфіденційність
+      © {year} {t.site.author} ·
+      <a class="site-footer__link" href={withBase(t.privacyHref)}>
+        {t.privacyLabel}
       </a>
     </p>
-    <p class="site-footer__note">
-      Матеріали сайту мають інформаційний характер і не замінюють очну
-      консультацію спеціаліста.
-    </p>
+    <p class="site-footer__note">{t.disclaimer}</p>
   </div>
 </footer>
 

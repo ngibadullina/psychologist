@@ -1,6 +1,8 @@
 ---
 import Section from '~/components/Section.astro';
 import BaseLayout from '~/layouts/BaseLayout.astro';
+import { withBase } from '~/utils/url';
+import { ADS_ENABLED } from '~/config/ads';
 import { CONTACTS, INSTAGRAM_ENABLED } from '~/config/site';
 
 const messengers = INSTAGRAM_ENABLED ? 'у Telegram або Instagram' : 'у Telegram';
@@ -19,10 +21,21 @@ const messengers = INSTAGRAM_ENABLED ? 'у Telegram або Instagram' : 'у Tele
   </Section>
 
   <Section title="Сайт" narrow variant="subtle">
-    <p>
-      На сайті немає форм, реєстрації, аналітики та рекламних лічильників. Сайт
-      не встановлює cookie.
-    </p>
+    {
+      ADS_ENABLED ? (
+        <p>
+          На сайті немає форм, реєстрації та аналітики. Україномовні сторінки не
+          показують реклами і не встановлюють cookie. Реклама Google AdSense є
+          лише на сторінках англомовного блогу — про неї розказано в{' '}
+          <a href={withBase('/en/privacy/')} lang="en">Privacy</a>.
+        </p>
+      ) : (
+        <p>
+          На сайті немає форм, реєстрації, аналітики та рекламних лічильників. Сайт
+          не встановлює cookie.
+        </p>
+      )
+    }
     <p>
       Сторінки розміщені на GitHub Pages. Як і будь-який вебсервер, хостинг
       технічно фіксує у службових журналах IP-адресу та тип браузера

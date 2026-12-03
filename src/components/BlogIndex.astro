@@ -1,0 +1,61 @@
+---
+import ArticleCard from '~/components/ArticleCard.astro';
+import Section from '~/components/Section.astro';
+import BaseLayout from '~/layouts/BaseLayout.astro';
+import { ui, type Lang } from '~/config/i18n';
+import { getPublishedPosts } from '~/utils/blog';
+import { withBase } from '~/utils/url';
+
+/**
+ * Список статей блога — общий для обоих языков.
+ * Маршруты: src/pages/blog/index.astro и src/pages/en/blog/index.astro.
+ */
+interface Props {
+  lang: Lang;
+  /** meta description страницы */
+  description: string;
+}
+
+const { lang, description } = Astro.props;
+const t = ui(lang);
+const otherLang: Lang = lang === 'uk' ? 'en' : 'uk';
+
+const posts = await getPublishedPosts(lang);
+/** Переключатель языка — только если на другом языке тоже есть статьи */
+const hasOtherPosts = (await getPublishedPosts(otherLang)).length > 0;
+const alternate = hasOtherPosts
+  ? { lang: otherLang, href: withBase(ui(otherLang).blogHref) }
+  : undefined;
+---
+
+<BaseLayout
+  title={t.blogLabel}
+  description={description}
+  lang={lang}
+  alternate={alternate}
+  ads={lang === 'en'}
+>
+  <Section>
+    <h1>{t.blogLabel}</h1>
+    <p class="lead">{t.blogLead}</p>
+
+    {
+      posts.length > 0 ? (
+        <div class="card-grid blog__list">
+          {posts.map((post) => (
+            <ArticleCard post={post} />
+          ))}
+        </div>
+      ) : (
+        <p class="blog__empty text-muted">{t.blogEmpty}</p>
+      )
+    }
+  </Section>
+</BaseLayout>
+
+<style>
+  .blog__list,
+  .blog__empty {
+    margin-block-start: var(--space-xl);
+  }
+</style>

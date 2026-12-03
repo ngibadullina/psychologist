@@ -1,0 +1,48 @@
+---
+import { ui, type Alternate } from '~/config/i18n';
+
+/**
+ * Переключатель языка в шапке: ведёт на ту же страницу на другом языке.
+ * Выводится только там, где такая страница есть (список блога, переведённая статья).
+ */
+interface Props {
+  alternate: Alternate;
+}
+
+const { alternate } = Astro.props;
+const target = ui(alternate.lang);
+---
+
+<a
+  class="lang-switch"
+  href={alternate.href}
+  hreflang={alternate.lang}
+  lang={alternate.lang}
+  aria-label={target.langName}
+  title={target.langName}
+>
+  {target.langShort}
+</a>
+
+<style>
+  .lang-switch {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 2.75rem;
+    min-height: 2.75rem;
+    padding: var(--space-3xs) var(--space-2xs);
+    border: var(--border-width) solid var(--color-border-strong);
+    border-radius: var(--radius-pill);
+    color: var(--color-text);
+    font-size: var(--fs-sm);
+    font-weight: var(--fw-medium);
+    letter-spacing: var(--tracking-wide);
+    text-decoration: none;
+  }
+
+  .lang-switch:hover {
+    border-color: var(--color-accent);
+    color: var(--color-accent);
+  }
+</style>

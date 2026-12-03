@@ -1,15 +1,21 @@
 ---
-import { CONTACTS, NAV_LINKS } from '~/config/site';
+import { ui, type Lang } from '~/config/i18n';
+import { CONTACTS } from '~/config/site';
 import { isActivePath, withBase } from '~/utils/url';
 
+interface Props {
+  lang: Lang;
+}
+
+const t = ui(Astro.props.lang);
 const currentPath = Astro.url.pathname;
 ---
 
 <div class="mobile-nav" id="mobile-nav" hidden>
-  <nav class="mobile-nav__inner" aria-label="Мобільна навігація">
+  <nav class="mobile-nav__inner" aria-label={t.mobileNav}>
     <ul class="mobile-nav__list">
       {
-        NAV_LINKS.map((link) => (
+        t.nav.map((link) => (
           <li>
             <a
               class="mobile-nav__link"

@@ -3,6 +3,7 @@ import type { ImageMetadata } from 'astro';
 import { getImage } from 'astro:assets';
 
 import { DEGREES } from '~/config/education';
+import { ui, type Alternate, type Lang } from '~/config/i18n';
 import { BLOG_ENABLED, CONTACTS, INSTAGRAM_ENABLED, SITE } from '~/config/site';
 import { withBase } from '~/utils/url';
 
@@ -10,7 +11,8 @@ import { withBase } from '~/utils/url';
  * Метаданные страницы: title, description, canonical,
  * Open Graph и Twitter Card для превью ссылки в мессенджерах,
  * JSON-LD с данными о специалисте — только на главной,
- * JSON-LD статьи — только на страницах блога.
+ * JSON-LD статьи — только на страницах блога,
+ * hreflang — когда у страницы есть версия на другом языке.
  *
  * В структурированные данные попадает лишь то, что подтверждено:
  * имя, специализация, контакты, базовое образование.
@@ -37,9 +39,14 @@ interface Props {
   imageAlt?: string | undefined;
   /** Страница статьи: og:type=article и разметка BlogPosting */
   article?: ArticleMeta | undefined;
+  lang: Lang;
+  /** Та же страница на другом языке */
+  alternate?: Alternate | undefined;
 }
 
-const { title, description, isHome = false, image, imageAlt, article } = Astro.props;
+const { title, description, isHome = false, image, imageAlt, article, lang, alternate } =
+  Astro.props;
+const t = ui(lang);
 
 const canonicalUrl = new URL(Astro.url.pathname, Astro.site).href;
 const homeUrl = new URL(withBase('/'), Astro.site).href;
@@ -62,7 +69,7 @@ const ogImage = image
   ? await getImage({ src: image, width: ogWidth, height: ogHeight, fit: 'cover', format: 'jpg' })
   : undefined;
 const ogImageUrl = ogImage ? new URL(ogImage.src, Astro.site).href : siteImageUrl;
-const ogImageAlt = (ogImage && imageAlt) || `${SITE.author} — ${SITE.role}`;
+const ogImageAlt = (ogImage && imageAlt) || `${t.site.author} — ${t.site.role}`;
 
 /** Профили, на которые можно ссылаться. Скрытые в конфиге сюда не попадают. */
 const profiles = [
@@ -107,7 +114,7 @@ const articleJsonLd = article && {
     url: homeUrl,
   },
   mainEntityOfPage: canonicalUrl,
-  inLanguage: SITE.lang,
+  inLanguage: lang,
   ...(article.tags.length > 0 ? { keywords: article.tags.join(', ') } : {}),
 };
 ---
@@ -116,19 +123,32 @@ const articleJsonLd = article && {
 <meta name="description" content={description} />
 <link rel="canonical" href={canonicalUrl} />
 {
+  alternate && (
+    <Fragment>
+      <link rel="alternate" hreflang={lang} href={canonicalUrl} />
+      <link
+        rel="alternate"
+        hreflang={alternate.lang}
+        href={new URL(alternate.href, Astro.site).href}
+      />
+    </Fragment>
+  )
+}
+{
   BLOG_ENABLED && (
     <link
       rel="alternate"
       type="application/rss+xml"
-      title={`Блог — ${SITE.author}`}
-      href={withBase('/rss.xml')}
+      title={`${t.blogLabel} — ${t.site.author}`}
+      href={withBase(t.rssHref)}
     />
   )
 }
 
 <meta property="og:type" content={article ? 'article' : 'website'} />
-<meta property="og:site_name" content={SITE.name} />
-<meta property="og:locale" content={SITE.locale} />
+<meta property="og:site_name" content={t.site.name} />
+<meta property="og:locale" content={t.site.locale} />
+{alternate && <meta property="og:locale:alternate" content={ui(alternate.lang).site.locale} />}
 <meta property="og:title" content={title} />
 <meta property="og:description" content={description} />
 <meta property="og:url" content={canonicalUrl} />

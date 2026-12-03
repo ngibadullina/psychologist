@@ -1,0 +1,71 @@
+---
+import Section from '~/components/Section.astro';
+import BaseLayout from '~/layouts/BaseLayout.astro';
+import { ADS_ENABLED } from '~/config/ads';
+import { CONTACTS, INSTAGRAM_ENABLED } from '~/config/site';
+
+/**
+ * Конфиденциальность для английского блога — перевод разделов «Сайт» и
+ * «Звернення» украинской страницы /privacy/ плюс раздел о рекламе.
+ * Раздел о рекламе меняется сам, когда реклама включается в src/config/ads.ts:
+ * AdSense требует, чтобы на сайте было описано использование cookie.
+ */
+const messengers = INSTAGRAM_ENABLED ? 'on Telegram or Instagram' : 'on Telegram';
+---
+
+<BaseLayout
+  title="Privacy"
+  description="What happens to visitors’ data on this site and to correspondence."
+  lang="en"
+>
+  <Section narrow>
+    <h1>Privacy</h1>
+    <p class="lead">A short note on what happens to your data on this site and in correspondence.</p>
+  </Section>
+
+  <Section title="The site" narrow variant="subtle">
+    <p>The site has no forms, registration or analytics.</p>
+    {
+      ADS_ENABLED ? (
+        <p>
+          The English-language blog pages show advertising from Google AdSense. Google and its
+          partners may use cookies to show ads and measure their performance, including ads
+          based on your previous visits to this and other sites. In the European Economic Area,
+          the UK and Switzerland, you will be asked for consent first. You can manage
+          personalised advertising in{' '}
+          <a href="https://adssettings.google.com" target="_blank" rel="noopener">
+            Google Ads Settings
+          </a>
+          ; how Google uses this data is described on the page{' '}
+          <a
+            href="https://policies.google.com/technologies/partner-sites"
+            target="_blank"
+            rel="noopener"
+          >
+            How Google uses information from sites that use its services
+          </a>
+          .
+        </p>
+      ) : (
+        <p>The site has no advertising and does not set cookies.</p>
+      )
+    }
+    <p>
+      The pages are hosted on GitHub Pages. Like any web server, the hosting technically records
+      the visitor’s IP address and browser type in its service logs. These logs are kept by
+      GitHub; I have no access to them.
+    </p>
+  </Section>
+
+  <Section title="Contacting me" narrow>
+    <p>
+      Communication is direct: by email
+      (<a href={`mailto:${CONTACTS.email}`}>{CONTACTS.email}</a>) or {messengers}. Your message is
+      stored by the service you used to write, under its own rules.
+    </p>
+    <p>
+      I do not share your contact details with third parties, add them to mailing lists or use
+      them for advertising.
+    </p>
+  </Section>
+</BaseLayout>

@@ -1,7 +1,8 @@
 ---
 import { Image } from 'astro:assets';
 
-import { formatDate, isoDate, postUrl, type Post } from '~/utils/blog';
+import { ui } from '~/config/i18n';
+import { formatDate, isoDate, postLang, postUrl, type Post } from '~/utils/blog';
 
 interface Props {
   post: Post;
@@ -14,6 +15,8 @@ const { title, description, publishDate, image, category, draft } = post.data;
 
 const Heading = headingLevel === 3 ? 'h3' : 'h2';
 const href = postUrl(post);
+const lang = postLang(post);
+const t = ui(lang);
 ---
 
 <article class="card article-card">
@@ -32,9 +35,9 @@ const href = postUrl(post);
 
   <div class="article-card__body">
     <p class="article-card__meta">
-      {draft && <span class="article-card__draft">Чернетка</span>}
+      {draft && <span class="article-card__draft">{t.draft}</span>}
       <span>{category}</span>
-      <time datetime={isoDate(publishDate)}>{formatDate(publishDate)}</time>
+      <time datetime={isoDate(publishDate)}>{formatDate(publishDate, lang)}</time>
     </p>
 
     <Heading class="article-card__title">

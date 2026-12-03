@@ -1,0 +1,55 @@
+---
+import { ADSENSE, ADS_ENABLED } from '~/config/ads';
+
+/**
+ * Рекламный блок AdSense. Ничего не выводит, пока реклама выключена
+ * (src/config/ads.ts) или не задан id блока.
+ * Скрипт adsbygoogle.js подключает BaseLayout — только на страницах с ads.
+ */
+interface Props {
+  /** id рекламного блока из AdSense */
+  slot: string;
+  /** Подпись над блоком: «Advertisement» */
+  label: string;
+}
+
+const { slot, label } = Astro.props;
+const visible = ADS_ENABLED && slot !== '';
+---
+
+{
+  visible && (
+    <aside class="ad-slot" aria-label={label}>
+      <p class="ad-slot__label">{label}</p>
+      <ins
+        class="adsbygoogle ad-slot__unit"
+        data-ad-client={ADSENSE.client}
+        data-ad-slot={slot}
+        data-ad-format="auto"
+        data-full-width-responsive="true"
+      />
+      <script is:inline>(window.adsbygoogle = window.adsbygoogle || []).push({});</script>
+    </aside>
+  )
+}
+
+<style>
+  .ad-slot {
+    margin-block-start: var(--space-xl);
+    padding-block: var(--space-sm);
+    border-block: var(--border-width) solid var(--color-border);
+  }
+
+  .ad-slot__label {
+    margin-block-end: var(--space-2xs);
+    color: var(--color-text-muted);
+    font-size: var(--fs-xs);
+    letter-spacing: var(--tracking-wide);
+    text-transform: uppercase;
+  }
+
+  /* AdSense требует display: block у адаптивного блока */
+  .ad-slot__unit {
+    display: block;
+  }
+</style>
