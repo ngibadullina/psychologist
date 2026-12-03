@@ -17,7 +17,7 @@
  *    Без него рекламу расставляет автоматика AdSense (Auto ads).
  */
 export const ADSENSE: { client: string; slots: { articleEnd: string } } = {
-  client: '',
+  client: 'ca-pub-9803053043223039',
   slots: {
     /** Блок под текстом статьи, перед тегами */
     articleEnd: '',
