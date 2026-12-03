@@ -76,6 +76,9 @@ const isHome = !title;
     />
     <link rel="apple-touch-icon" href={withBase('/apple-touch-icon.png')} />
     <meta name="generator" content={Astro.generator} />
+    {/* Метатег подтверждает AdSense право на сайт (проверяют по главной).
+        Сам по себе ничего не загружает и cookie не ставит — поэтому на всех страницах */}
+    {ADS_ENABLED && <meta name="google-adsense-account" content={ADSENSE.client} />}
     {
       withAds && (
         <script
