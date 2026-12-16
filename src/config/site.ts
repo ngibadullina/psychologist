@@ -98,7 +98,8 @@ export const NAV_LINKS: readonly { href: string; label: string }[] = ALL_NAV_LIN
   (link) => BLOG_ENABLED || link.href !== '/blog/',
 );
 
-/** Меню английских страниц: кроме блога, английских разделов нет. */
+/** Меню английских страниц: блог и страница об авторе. Остальное — только на украинском. */
 export const NAV_LINKS_EN: readonly { href: string; label: string }[] = [
   { href: '/en/blog/', label: 'Blog' },
+  { href: '/en/about/', label: 'About' },
 ];
