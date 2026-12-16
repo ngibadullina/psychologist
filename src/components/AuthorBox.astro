@@ -1,0 +1,94 @@
+---
+import { Image } from 'astro:assets';
+
+import { ui, type Lang } from '~/config/i18n';
+import { withBase } from '~/utils/url';
+
+import portrait from '~/assets/portrait.jpg';
+
+/**
+ * Блок «Про автора» под статьёй: фото, имя, роль, пара фраз и ссылка
+ * на страницу «Про мене» / «About». Подписи — в src/config/i18n.ts.
+ */
+interface Props {
+  lang: Lang;
+}
+
+const t = ui(Astro.props.lang);
+---
+
+<aside class="author" aria-labelledby="author-heading">
+  <Image
+    src={portrait}
+    alt={t.site.author}
+    widths={[96, 192]}
+    sizes="6rem"
+    format="webp"
+    loading="lazy"
+    class="author__photo"
+  />
+
+  <div class="author__body">
+    <h2 class="author__heading" id="author-heading">{t.authorHeading}</h2>
+    <p class="author__name">{t.site.author}</p>
+    <p class="author__role">{t.site.role}</p>
+    <p class="author__bio">{t.authorBio}</p>
+    <a class="author__more" href={withBase(t.aboutHref)}>{t.authorMore}</a>
+  </div>
+</aside>
+
+<style>
+  .author {
+    display: grid;
+    gap: var(--space-sm);
+    margin-block-start: var(--space-xl);
+    padding: var(--space-md);
+    background-color: var(--color-bg-subtle);
+    border-radius: var(--radius-lg);
+  }
+
+  .author__photo {
+    width: 6rem;
+    height: 6rem;
+    object-fit: cover;
+    border-radius: var(--radius-pill);
+  }
+
+  .author__heading {
+    color: var(--color-text-muted);
+    font-family: inherit;
+    font-size: var(--fs-xs);
+    font-weight: var(--fw-medium);
+    letter-spacing: var(--tracking-wide);
+    text-transform: uppercase;
+  }
+
+  .author__name {
+    margin-block-start: var(--space-2xs);
+    font-weight: var(--fw-medium);
+  }
+
+  .author__role {
+    color: var(--color-text-muted);
+    font-size: var(--fs-sm);
+  }
+
+  .author__bio {
+    margin-block-start: var(--space-xs);
+    font-size: var(--fs-sm);
+  }
+
+  .author__more {
+    display: inline-block;
+    margin-block-start: var(--space-xs);
+    font-size: var(--fs-sm);
+  }
+
+  @media (min-width: 36em) {
+    .author {
+      grid-template-columns: 6rem 1fr;
+      gap: var(--space-md);
+      align-items: start;
+    }
+  }
+</style>

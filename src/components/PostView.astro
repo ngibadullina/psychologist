@@ -3,6 +3,7 @@ import { Image } from 'astro:assets';
 import { render } from 'astro:content';
 
 import AdSlot from '~/components/AdSlot.astro';
+import AuthorBox from '~/components/AuthorBox.astro';
 import Breadcrumbs from '~/components/Breadcrumbs.astro';
 import Button from '~/components/Button.astro';
 import Section from '~/components/Section.astro';
@@ -21,6 +22,9 @@ import { withBase } from '~/utils/url';
  * - украинская статья заканчивается кнопками записи на консультацию;
  * - английская — без них (консультации только на украинском и русском),
  *   зато с рекламой, если она включена в src/config/ads.ts.
+ *
+ * Под статьёй — блок об авторе, если статью написала сама психолог
+ * (поле author не задано или совпадает с её именем).
  */
 interface Props {
   post: Post;
@@ -44,6 +48,7 @@ const lang = postLang(post);
 const t = ui(lang);
 const alternate = await postAlternate(post);
 const isEnglish = lang === 'en';
+const isOwnPost = author === t.site.author;
 
 const { Content } = await render(post);
 ---
@@ -120,6 +125,8 @@ const { Content } = await render(post);
           </div>
         )
       }
+
+      {isOwnPost && <AuthorBox lang={lang} />}
 
       <footer class="post__footer">
         <ul class="post__tags" aria-label={t.tags}>

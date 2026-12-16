@@ -1,16 +1,24 @@
 ---
 import type { EducationEntry } from '~/config/education';
+import type { Lang } from '~/config/i18n';
 
 interface Props {
   entries: readonly EducationEntry[];
+  /** Язык подписей: украинский по умолчанию, английский — для /en/about/ */
+  lang?: Lang;
 }
 
-const { entries } = Astro.props;
+const { entries, lang = 'uk' } = Astro.props;
+
+const items = entries.map((entry) => ({
+  year: entry.year,
+  ...(lang === 'en' ? entry.en : { title: entry.title, institution: entry.institution }),
+}));
 ---
 
 <ul class="education">
   {
-    entries.map((entry) => (
+    items.map((entry) => (
       <li class="education__item">
         <span class="education__year">{entry.year}</span>
         <span class="education__body">

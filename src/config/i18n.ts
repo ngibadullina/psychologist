@@ -1,7 +1,8 @@
 /**
  * Языки сайта и подписи интерфейса.
  *
- * Сайт украинский. На английском есть только блог: /en/blog/ и статьи в нём.
+ * Сайт украинский. На английском есть только блог (/en/blog/ и статьи в нём)
+ * и страница об авторе /en/about/.
  * Компоненты, которые выводятся на страницах обоих языков (шапка, подвал,
  * карточка статьи и т. п.), берут подписи отсюда, а не пишут их в разметке.
  */
@@ -48,6 +49,12 @@ const UI = {
     langShort: 'UA',
     langName: 'Українською',
     advertisement: 'Реклама',
+    /** Блок об авторе под статьёй */
+    aboutHref: '/about/',
+    authorHeading: 'Про автора',
+    authorBio:
+      'Допомагаю краще зрозуміти себе, свої емоції та внутрішні процеси. У роботі поєдную гештальт-підхід із метафоричними асоціативними картами та системними розстановками.',
+    authorMore: 'Більше про мене',
   },
   en: {
     site: SITE_EN,
@@ -78,6 +85,11 @@ const UI = {
     langShort: 'EN',
     langName: 'In English',
     advertisement: 'Advertisement',
+    aboutHref: '/en/about/',
+    authorHeading: 'About the author',
+    authorBio:
+      'I help people better understand themselves, their emotions and their inner processes. In my work, I combine the Gestalt approach with metaphorical associative cards and systemic constellations.',
+    authorMore: 'More about me',
   },
 } as const;
 
