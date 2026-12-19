@@ -11,7 +11,8 @@ import { BLOG_ENABLED } from '~/config/site';
 import { getPublishedPosts } from '~/utils/blog';
 import { withBase } from '~/utils/url';
 
-const latestPosts = BLOG_ENABLED ? (await getPublishedPosts()).slice(0, 3) : [];
+// Чётное число: сетка на компьютере в две колонки, без одинокой карточки внизу
+const latestPosts = BLOG_ENABLED ? (await getPublishedPosts()).slice(0, 4) : [];
 ---
 
 <BaseLayout>
